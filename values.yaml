@@ -54,6 +54,16 @@ config: {}
   # webhooks:
   #   - event: sentry
   #     url: https://hooks.example.com/buggregator
+  # mocks:
+  #   - method: ANY
+  #     path: /payments/*
+  #     proxy_to: https://payments.example.com/   # forward unmatched calls to a real API
+  # mocks_proxy_to: public   # where proxy_to may forward: any | public | off (default any)
+  # smtp_mocks:
+  #   - name: mailbox-full                      # refuse, pause or drop SMTP steps
+  #     stage: rcpt
+  #     match: { to: "*@full.example.com" }
+  #     reply: { code: 452, enhanced: "4.2.2", message: "Mailbox full" }
 
 # =============================================================================
 # CORS
