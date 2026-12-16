@@ -15,3 +15,4 @@ config:
 extraEnv:
   - name: CI_MARKER
     value: "1"
+allowedHosts: [buggregator.internal.example.com]

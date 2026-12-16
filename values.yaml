@@ -69,8 +69,16 @@ config: {}
 # CORS
 # =============================================================================
 cors:
-  # -- Comma-separated list of allowed CORS origins
+  # -- Comma-separated list of allowed CORS origins. "*" covers event
+  # ingestion only; the UI and management API also take origins listed by name.
   origins: "*"
+
+# -- Extra host names a browser may use to open the UI (ALLOWED_HOSTS). The
+# Ingress hosts (ingress.hosts, ingress.tls) are added automatically when the
+# Ingress is enabled; IP addresses and localhost always work. ["*"] turns the
+# check off.
+allowedHosts: []
+#  - buggregator.internal.example.com
 
 # =============================================================================
 # Authentication / SSO (OAuth2/OIDC)
