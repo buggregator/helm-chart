@@ -170,7 +170,9 @@ spec:
             {{- range .Values.ingress.hosts }}{{- if .host }}{{- $hosts = append $hosts .host }}{{- end }}{{- end }}
             {{- range .Values.ingress.tls }}{{- range .hosts }}{{- $hosts = append $hosts . }}{{- end }}{{- end }}
             {{- end }}
-            {{- $hosts = concat $hosts (.Values.allowedHosts | default list) | uniq }}
+            {{- $extra := .Values.allowedHosts | default list }}
+            {{- if kindIs "string" $extra }}{{- $extra = splitList "," $extra }}{{- end }}
+            {{- $hosts = concat $hosts $extra | uniq }}
             {{- $optional = append $optional (list "ALLOWED_HOSTS" (join "," $hosts)) }}
             {{- range $optional }}
             {{- $v := index . 1 }}

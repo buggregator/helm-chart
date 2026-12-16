@@ -76,7 +76,8 @@ cors:
 # -- Extra host names a browser may use to open the UI (ALLOWED_HOSTS). The
 # Ingress hosts (ingress.hosts, ingress.tls) are added automatically when the
 # Ingress is enabled; IP addresses and localhost always work. ["*"] turns the
-# check off.
+# check off. A list, or a comma-separated string. Set host names here, not
+# as ALLOWED_HOSTS in extraEnv: that would replace the Ingress hosts.
 allowedHosts: []
 #  - buggregator.internal.example.com
 
