@@ -164,6 +164,16 @@ spec:
             {{- if .Values.metrics.enabled }}
             {{- $optional = append $optional (list "METRICS_ADDR" .Values.metrics.addr) }}
             {{- end }}
+            {{- /* Host names the UI is opened by: the Ingress hosts and allowedHosts. */}}
+            {{- $hosts := list }}
+            {{- if .Values.ingress.enabled }}
+            {{- range .Values.ingress.hosts }}{{- if .host }}{{- $hosts = append $hosts .host }}{{- end }}{{- end }}
+            {{- range .Values.ingress.tls }}{{- range .hosts }}{{- $hosts = append $hosts . }}{{- end }}{{- end }}
+            {{- end }}
+            {{- $extra := .Values.allowedHosts | default list }}
+            {{- if kindIs "string" $extra }}{{- $extra = splitList "," $extra }}{{- end }}
+            {{- $hosts = concat $hosts $extra | uniq }}
+            {{- $optional = append $optional (list "ALLOWED_HOSTS" (join "," $hosts)) }}
             {{- range $optional }}
             {{- $v := index . 1 }}
             {{- if kindIs "float64" $v }}{{- $v = int64 $v }}{{- end }}{{/* 1000000, not 1e+06 */}}

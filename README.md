@@ -22,7 +22,7 @@ kubectl port-forward svc/buggregator 8000:8000
 
 Then go to http://localhost:8000.
 
-A specific chart version: add `--version 3.10.0`. A specific server image: `--set image.tag=2.21.0` (default: the chart's `appVersion`).
+A specific chart version: add `--version 3.11.0`. A specific server image: `--set image.tag=2.22.0` (default: the chart's `appVersion`).
 
 ## Upgrade
 
@@ -167,7 +167,8 @@ ingress:
 | `retention.maxEvents` | Keep at most this many events | no cap |
 | `config` | Contents of `buggregator.yaml` (projects, webhooks, mocks…) | `{}` |
 | `extraEnv`, `envFrom` | More environment for the container | `[]` |
-| `cors.origins` | Allowed CORS origins | `*` |
+| `cors.origins` | Allowed CORS origins (`*` covers event ingestion only; the UI API also takes origins listed by name) | `*` |
+| `allowedHosts` | Extra host names a browser may open the UI by (`ALLOWED_HOSTS`; list or comma-separated string; use this, not `extraEnv`); the Ingress hosts are added automatically, `["*"]` turns the check off | `[]` |
 | `supportedEvents` | Enabled event types (comma-separated) | all |
 | `ui.defaultLimit`, `ui.maxLimit`, `ui.defaultWindow` | Event list limits | server defaults |
 | `sentry.sourceFetch` | Fetch JS sources for stack frames: `private`, `any`, `off` | `private` |
