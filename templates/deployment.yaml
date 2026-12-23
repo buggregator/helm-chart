@@ -103,6 +103,16 @@ spec:
             - name: proxy
               containerPort: 8080
               protocol: TCP
+            {{- if include "buggregator.otlpEnabled" (list . "grpc") }}
+            - name: otlp-grpc
+              containerPort: 4317
+              protocol: TCP
+            {{- end }}
+            {{- if include "buggregator.otlpEnabled" (list . "http") }}
+            - name: otlp-http
+              containerPort: 4318
+              protocol: TCP
+            {{- end }}
             {{- if $xdebug.enabled }}
             - name: xdebug
               containerPort: 9003
@@ -134,6 +144,10 @@ spec:
             - name: XDEBUG_PROXY_ADDR
               value: "0.0.0.0:9003"
             {{- end }}
+            - name: OTLP_GRPC_ADDR
+              value: {{ ternary ":4317" "off" (eq (include "buggregator.otlpEnabled" (list . "grpc")) "true") | quote }}
+            - name: OTLP_HTTP_ADDR
+              value: {{ ternary ":4318" "off" (eq (include "buggregator.otlpEnabled" (list . "http")) "true") | quote }}
             # Optional settings: rendered only when set; unset ones are left to
             # the config file or the server default.
             {{- $optional := list

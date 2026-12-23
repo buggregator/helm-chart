@@ -16,6 +16,12 @@ Buggregator has been deployed!
    - VarDumper:   {{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.varDumperPort }}
    - Monolog:     {{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.monologPort }}
    - HTTP proxy:  http://{{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.proxyPort | default 8080 }}
+{{- if include "buggregator.otlpEnabled" (list . "grpc") }}
+   - OTLP/gRPC:   http://{{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.otlpGrpcPort | default 4317 }}
+{{- end }}
+{{- if include "buggregator.otlpEnabled" (list . "http") }}
+   - OTLP/HTTP:   http://{{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.otlpHttpPort | default 4318 }}
+{{- end }}
 {{- if (.Values.xdebug | default dict).enabled }}
    - Xdebug:      {{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.xdebugPort | default 9003 }}
 {{- end }}
