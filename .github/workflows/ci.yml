@@ -32,6 +32,15 @@ jobs:
           if helm template t . | grep -q CLIENT_SUPPORTED_EVENTS; then echo "CLIENT_SUPPORTED_EVENTS set by default"; exit 1; fi
           # An explicit JWT secret rolls the pod when it changes.
           test "$(helm template t . --set auth.enabled=true,auth.jwtSecret=a | grep checksum/auth)" != "$(helm template t . --set auth.enabled=true,auth.jwtSecret=b | grep checksum/auth)"
+          # OTLP ports: on by default (container and Service), "off" removes them.
+          test "$(helm template t . | grep -c 'name: otlp-')" = 4
+          helm template t . | grep -A1 'name: OTLP_GRPC_ADDR' | grep -q '":4317"'
+          helm template t . | grep -A1 'name: OTLP_HTTP_ADDR' | grep -q '":4318"'
+          helm template t . --set otlp.grpc=false,otlp.http=false > off.yaml
+          if grep -q 'name: otlp-' off.yaml; then echo "OTLP port rendered while off"; exit 1; fi
+          test "$(grep -A1 'name: OTLP_' off.yaml | grep -c '"off"')" = 2
+          # Values of an older chart (--reuse-values) have no otlp block.
+          test "$(helm template t . --set otlp=null | grep -c 'name: otlp-')" = 4
           # More than one replica must not render.
           if helm template t . --set replicaCount=2 >/dev/null 2>&1; then echo "replicaCount=2 rendered"; exit 1; fi
 

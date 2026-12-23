@@ -123,11 +123,22 @@ Inside the cluster (release `buggregator`, namespace `default`):
 | VarDumper | `tcp://buggregator.default.svc:9912` |
 | Monolog (socket handler) | `buggregator.default.svc:9913` |
 | HTTP dumps, Inspector, profiler | `http://buggregator.default.svc:8000` |
-
+| OpenTelemetry, OTLP/gRPC | `http://buggregator.default.svc:4317` |
+| OpenTelemetry, OTLP/HTTP | `http://buggregator.default.svc:4318` |
 | HTTP proxy | `http://buggregator.default.svc:8080` |
 | Xdebug (with `xdebug.enabled`) | `buggregator.default.svc:9003` |
 
-An Ingress carries only HTTP (port 8000). SMTP, VarDumper, Monolog and Xdebug are TCP: `tcpService.enabled=true` adds a second Service (`LoadBalancer` by default) with just those ports, so the web UI can stay behind the Ingress.
+The OpenTelemetry ports need server 2.23.0 or later. Turn one off with `otlp.grpc=false` or `otlp.http=false`. For an SDK that speaks gRPC:
+
+```yaml
+env:
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://buggregator.default.svc:4317
+  - name: OTEL_EXPORTER_OTLP_PROTOCOL
+    value: grpc
+```
+
+An Ingress carries only HTTP (port 8000, which takes OTLP/HTTP too). SMTP, VarDumper, Monolog, Xdebug and OTLP/gRPC need their own ports: `tcpService.enabled=true` adds a second Service (`LoadBalancer` by default) with just those ports, so the web UI can stay behind the Ingress.
 
 These ports have no authentication, and on most clouds a `LoadBalancer` gets a public IP. Limit who can connect, or use your cloud's internal load balancer annotation:
 
@@ -172,6 +183,7 @@ ingress:
 | `supportedEvents` | Enabled event types (comma-separated) | all |
 | `ui.defaultLimit`, `ui.maxLimit`, `ui.defaultWindow` | Event list limits | server defaults |
 | `sentry.sourceFetch` | Fetch JS sources for stack frames: `private`, `any`, `off` | `private` |
+| `otlp.grpc`, `otlp.http` | OpenTelemetry ports: OTLP/gRPC (4317), OTLP/HTTP (4318). Server 2.23.0+ | `true`, `true` |
 | `update.checkEnabled`, `update.checkInterval` | New-version notice | on, `12h` |
 | `update.selfUpdate` | Update from the UI: `auto`, `on`, `off`. In Kubernetes `auto` shows the `helm upgrade` command | `auto` |
 | `xdebug.enabled` | Xdebug proxy on port 9003 | `false` |
@@ -190,7 +202,7 @@ ingress:
 | `metrics.addr` | Separate metrics address (e.g. `:9090`); empty = main port | `""` |
 | `metrics.serviceMonitor.enabled` | Prometheus Operator ServiceMonitor | `false` |
 | `service.type` | Service type | `ClusterIP` |
-| `service.httpPort`, `smtpPort`, `varDumperPort`, `monologPort`, `proxyPort`, `xdebugPort` | Service ports | `8000`, `1025`, `9912`, `9913`, `8080`, `9003` |
+| `service.httpPort`, `smtpPort`, `varDumperPort`, `monologPort`, `proxyPort`, `xdebugPort`, `otlpGrpcPort`, `otlpHttpPort` | Service ports | `8000`, `1025`, `9912`, `9913`, `8080`, `9003`, `4317`, `4318` |
 | `service.annotations` | Service annotations | `{}` |
 | `tcpService.enabled`, `type`, `proxy`, `annotations`, `extraSpec` | Second Service for the TCP ports (no auth: limit access); `proxy` adds the HTTP proxy | off, `LoadBalancer`, `false` |
 | `ingress.*` | Ingress for the web UI | off |

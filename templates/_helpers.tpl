@@ -97,6 +97,16 @@ Attachment storage mode: the explicit value, else filesystem on the volume, else
 {{- end }}
 
 {{/*
+Whether an OTLP port is on: "true" unless its value is false. A missing value
+("helm upgrade --reuse-values" from an older chart) counts as on, the default.
+Usage: include "buggregator.otlpEnabled" (list . "grpc")
+*/}}
+{{- define "buggregator.otlpEnabled" -}}
+{{- $otlp := (index . 0).Values.otlp | default dict }}
+{{- if ne (toString (get $otlp (index . 1))) "false" }}true{{ end }}
+{{- end }}
+
+{{/*
 JWT secret: the explicit value, else the one already stored in the release's
 secret (so sessions survive helm upgrade), else a new random one.
 */}}

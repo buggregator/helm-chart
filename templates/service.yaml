@@ -31,6 +31,18 @@ spec:
       targetPort: proxy
       protocol: TCP
       name: proxy
+    {{- if include "buggregator.otlpEnabled" (list . "grpc") }}
+    - port: {{ .Values.service.otlpGrpcPort | default 4317 }}
+      targetPort: otlp-grpc
+      protocol: TCP
+      name: otlp-grpc
+    {{- end }}
+    {{- if include "buggregator.otlpEnabled" (list . "http") }}
+    - port: {{ .Values.service.otlpHttpPort | default 4318 }}
+      targetPort: otlp-http
+      protocol: TCP
+      name: otlp-http
+    {{- end }}
     {{- if (.Values.xdebug | default dict).enabled }}
     - port: {{ .Values.service.xdebugPort | default 9003 }}
       targetPort: xdebug

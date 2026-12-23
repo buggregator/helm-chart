@@ -163,6 +163,18 @@ sentry:
   sourceFetch: ""
 
 # =============================================================================
+# OpenTelemetry (OTLP): traces, logs and metrics
+# =============================================================================
+# Needs server 2.23.0+ (older ones do not listen on these ports) and the sentry
+# event type.
+otlp:
+  # -- Listen for OTLP/gRPC on port 4317
+  grpc: true
+  # -- Listen for OTLP/HTTP on port 4318. The main port (8000) takes OTLP/HTTP
+  # too, also with this off.
+  http: true
+
+# =============================================================================
 # New-version check and update from the UI
 # =============================================================================
 update:
@@ -226,10 +238,15 @@ service:
   proxyPort: 8080
   # -- Xdebug proxy port (only with xdebug.enabled)
   xdebugPort: 9003
+  # -- OpenTelemetry OTLP/gRPC port (only with otlp.grpc)
+  otlpGrpcPort: 4317
+  # -- OpenTelemetry OTLP/HTTP port (only with otlp.http)
+  otlpHttpPort: 4318
   # -- Annotations for the Service
   annotations: {}
 
-# -- A second Service for the TCP ports (SMTP, VarDumper, Monolog, Xdebug):
+# -- A second Service for the TCP ports (SMTP, VarDumper, Monolog, Xdebug,
+# OTLP/gRPC):
 # an Ingress carries only HTTP, so expose these with a LoadBalancer or NodePort
 # to reach them from outside the cluster.
 # These ports have no authentication. On most clouds a LoadBalancer gets a
