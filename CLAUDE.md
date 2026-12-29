@@ -75,8 +75,9 @@ helm upgrade buggregator ./helm-chart --set database.dsn=/data/buggregator.db
 | `supportedEvents` | `CLIENT_SUPPORTED_EVENTS` | Which event types to accept |
 | `metrics.enabled` | `METRICS_ENABLED` | Enable Prometheus metrics |
 | `metrics.addr` | `METRICS_ADDR` | Separate metrics server address |
-| `mcp.enabled` | `MCP_ENABLED` | Enable MCP server |
-| `mcp.transport` | `MCP_TRANSPORT` | MCP transport (`socket` or `http`) |
+| `mcp.enabled` | `MCP_ENABLED` | Three states: not set = no variable (server 2.24.0+ serves `/mcp` on port 8000), `false` = no MCP, `true` = also the listener of `mcp.transport` |
+| `mcp.transport` | `MCP_TRANSPORT` | Listener beside `/mcp` (`socket` or `http`), only with `mcp.enabled=true` |
+| `mcp.authToken`, `mcp.existingSecret` | `MCP_AUTH_TOKEN` | Token for `/mcp` and the `http` transport; sent unless `mcp.enabled=false` |
 | `otlp.grpc` | `OTLP_GRPC_ADDR` | `:4317`, or `off` when false |
 | `otlp.http` | `OTLP_HTTP_ADDR` | `:4318`, or `off` when false |
 | `auth.enabled` | `AUTH_ENABLED` | Toggle SSO |

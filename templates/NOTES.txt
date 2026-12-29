@@ -47,11 +47,18 @@ Buggregator has been deployed!
 4. SSO Authentication is enabled ({{ .Values.auth.provider }}).
 {{- end }}
 
-{{- if .Values.mcp.enabled }}
+{{- $mcp := .Values.mcp | default dict }}
+{{- $mcpEnabled := include "buggregator.mcpEnabled" . }}
+{{- if ne $mcpEnabled "false" }}
 
-5. MCP server is enabled ({{ .Values.mcp.transport }} transport).
-{{- if eq .Values.mcp.transport "http" }}
-   MCP HTTP endpoint: port {{ (split ":" .Values.mcp.addr)._1 | default 8001 }}
+5. MCP for AI agents: the web UI address plus /mcp (server 2.24.0+, on unless "config" turns it off).
+{{- if include "buggregator.mcpPort" . }}
+   Also on its own port {{ (split ":" $mcp.addr)._1 | default 8001 }}.
+{{- else if $mcpEnabled }}
+   Also on the socket {{ $mcp.socketPath }} inside the pod.
+{{- end }}
+{{- if and .Values.auth.enabled (not $mcp.authToken) (not $mcp.existingSecret) }}
+   With SSO on, /mcp stays closed until a token is set: mcp.authToken or mcp.existingSecret.
 {{- end }}
 {{- end }}
 

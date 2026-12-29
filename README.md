@@ -111,6 +111,18 @@ The key is kept by reading the release's secret from the cluster (`lookup`). Too
 
 A full example with SSO, Ingress with TLS and metrics: [`values-sso.yaml`](values-sso.yaml).
 
+## AI agents (MCP)
+
+Server 2.24.0 and later serves MCP at `/mcp` of the main port, on by default. An agent connects to the web UI address plus `/mcp`, through the Ingress too:
+
+```bash
+claude mcp add --transport http buggregator https://buggregator.example.com/mcp
+```
+
+Whoever can open the UI can connect an agent, and an agent can read and delete events. Ask for a token with `mcp.authToken`, or `mcp.existingSecret` (key `mcp-auth-token`); turn MCP off with `mcp.enabled=false`. With SSO on, `/mcp` stays closed until a token is set.
+
+`mcp.enabled=true` also opens the socket or the port of `mcp.transport`, the only ways in on servers before 2.24.0. Values that already say `true` or `false` keep their meaning. `--reuse-values` from an older chart carries its old default `false`, so MCP stays off; `--reset-then-reuse-values` takes the new default.
+
 ## Connecting your application
 
 Inside the cluster (release `buggregator`, namespace `default`):
@@ -196,7 +208,9 @@ ingress:
 | `auth.adminEmails` | Who may read the audit log. Empty = every signed-in user. Server 2.14.0+ | `[]` |
 | `auth.jwtSecret` | Session signing key | generated once, kept |
 | `auth.existingSecret` | Secret with `client-id`, `client-secret`, `jwt-secret` | `""` |
-| `mcp.enabled`, `mcp.transport`, `mcp.addr`, `mcp.authToken` | MCP server for AI assistants | off |
+| `mcp.enabled` | MCP for AI agents. Not set: the server decides, 2.24.0+ serves it at `/mcp` of the main port. `false`: no MCP. `true`: also the socket or port of `mcp.transport` (see AI agents) | not set |
+| `mcp.transport`, `mcp.socketPath`, `mcp.addr` | With `mcp.enabled=true`: `socket` or `http`, and where it listens | `socket`, `/tmp/buggregator-mcp.sock`, `:8001` |
+| `mcp.authToken` | Token an agent must send, for `/mcp` and the `http` transport | `""` |
 | `mcp.existingSecret`, `mcp.existingSecretKey` | Take the MCP token from a secret | `""`, `mcp-auth-token` |
 | `metrics.enabled` | Prometheus `/metrics` (no auth: on the main port it is public through the Ingress; set `metrics.addr` to keep it off the UI port) | `false` |
 | `metrics.addr` | Separate metrics address (e.g. `:9090`); empty = main port | `""` |
