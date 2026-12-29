@@ -58,7 +58,7 @@ Buggregator has been deployed!
    Also on the socket {{ $mcp.socketPath }} inside the pod.
 {{- end }}
 {{- if and .Values.auth.enabled (not $mcp.authToken) (not $mcp.existingSecret) }}
-   With SSO on, /mcp stays closed until a token is set: mcp.authToken or mcp.existingSecret.
+   With SSO on, /mcp needs a token. Set mcp.authToken or mcp.existingSecret, unless "config" or "extraEnv" has it.
 {{- end }}
 {{- end }}
 
