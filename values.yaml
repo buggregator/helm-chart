@@ -121,16 +121,20 @@ auth:
 # =============================================================================
 # MCP (Model Context Protocol) for AI assistants
 # =============================================================================
+# Server 2.24.0+ serves MCP at /mcp of the main port (8000) by default, so the
+# Ingress carries it too. Older servers have only the socket or the port below.
 mcp:
-  # -- Enable MCP server
-  enabled: false
-  # -- Transport: "socket" or "http"
+  # -- Not set (null): the server decides, 2.24.0+ serves /mcp. false: no MCP at
+  # all. true: /mcp and also the socket or the port of "transport"
+  enabled: null
+  # -- With enabled: true, what to open beside /mcp: "socket" or "http"
   transport: socket
   # -- Unix socket path (for socket transport)
   socketPath: /tmp/buggregator-mcp.sock
   # -- HTTP listen address (for http transport)
   addr: ":8001"
-  # -- Bearer token for HTTP transport auth (optional)
+  # -- Bearer token for /mcp and the http transport. Empty: no token is asked;
+  # with auth.enabled, /mcp then stays closed
   authToken: ""
   # -- Take the token from an existing secret instead
   existingSecret: ""

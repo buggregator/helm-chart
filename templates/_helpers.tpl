@@ -107,6 +107,25 @@ Usage: include "buggregator.otlpEnabled" (list . "grpc")
 {{- end }}
 
 {{/*
+mcp.enabled as the server's three states: "" when not set (the server or
+buggregator.yaml decides), "false", or "true".
+*/}}
+{{- define "buggregator.mcpEnabled" -}}
+{{- $v := (.Values.mcp | default dict).enabled }}
+{{- if or (kindIs "invalid" $v) (eq (toString $v) "") }}
+{{- else if or (not $v) (eq (toString $v) "false") }}false
+{{- else }}true
+{{- end }}
+{{- end }}
+
+{{/*
+"true" when MCP has a port of its own beside /mcp: mcp.enabled=true with transport http.
+*/}}
+{{- define "buggregator.mcpPort" -}}
+{{- if and (eq (include "buggregator.mcpEnabled" .) "true") (eq .Values.mcp.transport "http") }}true{{ end }}
+{{- end }}
+
+{{/*
 JWT secret: the explicit value, else the one already stored in the release's
 secret (so sessions survive helm upgrade), else a new random one.
 */}}
