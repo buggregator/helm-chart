@@ -123,7 +123,7 @@ spec:
               containerPort: {{ (split ":" .Values.metrics.addr)._1 | default 9090 }}
               protocol: TCP
             {{- end }}
-            {{- if and .Values.mcp.enabled (eq .Values.mcp.transport "http") }}
+            {{- if include "buggregator.mcpPort" . }}
             - name: mcp
               containerPort: {{ (split ":" .Values.mcp.addr)._1 | default 8001 }}
               protocol: TCP
@@ -202,27 +202,34 @@ spec:
               value: "true"
             {{- end }}
 
-            {{- if .Values.mcp.enabled }}
+            {{- $mcp := .Values.mcp | default dict }}
+            {{- $mcpEnabled := include "buggregator.mcpEnabled" . }}
+            {{- if $mcpEnabled }}
             - name: MCP_ENABLED
-              value: "true"
+              value: {{ $mcpEnabled | quote }}
+            {{- end }}
+            {{- if eq $mcpEnabled "true" }}
             - name: MCP_TRANSPORT
-              value: {{ .Values.mcp.transport | quote }}
-            {{- if eq .Values.mcp.transport "socket" }}
+              value: {{ $mcp.transport | quote }}
+            {{- if eq $mcp.transport "socket" }}
             - name: MCP_SOCKET_PATH
-              value: {{ .Values.mcp.socketPath | quote }}
+              value: {{ $mcp.socketPath | quote }}
             {{- else }}
             - name: MCP_ADDR
-              value: {{ .Values.mcp.addr | quote }}
-            {{- if .Values.mcp.existingSecret }}
+              value: {{ $mcp.addr | quote }}
+            {{- end }}
+            {{- end }}
+            {{- /* The token guards /mcp on the main port too, whatever the transport. */}}
+            {{- if ne $mcpEnabled "false" }}
+            {{- if $mcp.existingSecret }}
             - name: MCP_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.mcp.existingSecret }}
-                  key: {{ .Values.mcp.existingSecretKey | default "mcp-auth-token" }}
-            {{- else if .Values.mcp.authToken }}
+                  name: {{ $mcp.existingSecret }}
+                  key: {{ $mcp.existingSecretKey | default "mcp-auth-token" }}
+            {{- else if $mcp.authToken }}
             - name: MCP_AUTH_TOKEN
-              value: {{ .Values.mcp.authToken | quote }}
-            {{- end }}
+              value: {{ $mcp.authToken | quote }}
             {{- end }}
             {{- end }}
 

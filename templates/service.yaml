@@ -55,7 +55,7 @@ spec:
       protocol: TCP
       name: metrics
     {{- end }}
-    {{- if and .Values.mcp.enabled (eq .Values.mcp.transport "http") }}
+    {{- if include "buggregator.mcpPort" . }}
     - port: {{ (split ":" .Values.mcp.addr)._1 | default 8001 }}
       targetPort: mcp
       protocol: TCP

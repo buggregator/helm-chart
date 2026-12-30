@@ -41,6 +41,19 @@ jobs:
           test "$(grep -A1 'name: OTLP_' off.yaml | grep -c '"off"')" = 2
           # Values of an older chart (--reuse-values) have no otlp block.
           test "$(helm template t . --set otlp=null | grep -c 'name: otlp-')" = 4
+          # MCP: not set sends no MCP_* variable (the server decides), false says so.
+          if helm template t . | grep -q 'name: MCP_'; then echo "MCP_* set by default"; exit 1; fi
+          helm template t . --set mcp.enabled=false,mcp.authToken=x > mcp-off.yaml
+          grep -A1 'name: MCP_ENABLED' mcp-off.yaml | grep -q '"false"'
+          test "$(grep -c 'name: MCP_' mcp-off.yaml)" = 1
+          # The token goes with every state but off, whatever the transport.
+          for v in mcp.transport=socket mcp.enabled=true mcp.enabled=true,mcp.transport=http; do
+            helm template t . --set "$v,mcp.authToken=tok" | grep -A1 'name: MCP_AUTH_TOKEN' | grep -q '"tok"'
+            helm template t . --set "$v,mcp.existingSecret=sec" | grep -A5 'name: MCP_AUTH_TOKEN' | grep -q 'name: sec'
+          done
+          # The port of its own: only true + http (container and Service).
+          test "$(helm template t . --set mcp.enabled=true,mcp.transport=http | grep -c 'name: mcp$')" = 2
+          if helm template t . --set mcp.transport=http | grep -q 'name: mcp$'; then echo "MCP port rendered without mcp.enabled=true"; exit 1; fi
           # More than one replica must not render.
           if helm template t . --set replicaCount=2 >/dev/null 2>&1; then echo "replicaCount=2 rendered"; exit 1; fi
 
