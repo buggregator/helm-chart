@@ -41,6 +41,21 @@ jobs:
           test "$(grep -A1 'name: OTLP_' off.yaml | grep -c '"off"')" = 2
           # Values of an older chart (--reuse-values) have no otlp block.
           test "$(helm template t . --set otlp=null | grep -c 'name: otlp-')" = 4
+          # MQTT: on by default (container and Service), also with values of an
+          # older chart; off removes the port; the Service port can move.
+          for v in replicaCount=1 mqtt=null,service.mqttPort=null; do
+            helm template t . --set "$v" > mqtt.yaml
+            test "$(grep -c 'name: mqtt$' mqtt.yaml)" = 2
+            grep -A1 'name: MQTT_ADDR' mqtt.yaml | grep -q '":1883"'
+            grep -q 'port: 1883$' mqtt.yaml
+          done
+          helm template t . --set service.mqttPort=1884 | grep -A1 'port: 1884$' | grep -q 'targetPort: mqtt'
+          helm template t . --set mqtt.enabled=false,tcpService.enabled=true,tcpService.mqtt=true > mqtt-off.yaml
+          if grep -q 'name: mqtt$' mqtt-off.yaml; then echo "MQTT port rendered while off"; exit 1; fi
+          grep -A1 'name: MQTT_ADDR' mqtt-off.yaml | grep -q '"off"'
+          # The second Service has it only when asked.
+          test "$(helm template t . --set tcpService.enabled=true | grep -c 'name: mqtt$')" = 2
+          test "$(helm template t . --set tcpService.enabled=true,tcpService.mqtt=true | grep -c 'name: mqtt$')" = 3
           # MCP: not set sends no MCP_* variable (the server decides), false says so.
           if helm template t . | grep -q 'name: MCP_'; then echo "MCP_* set by default"; exit 1; fi
           helm template t . --set mcp.enabled=false,mcp.authToken=x > mcp-off.yaml

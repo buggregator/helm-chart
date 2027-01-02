@@ -179,6 +179,17 @@ otlp:
   http: true
 
 # =============================================================================
+# MQTT
+# =============================================================================
+# Needs server 2.25.0+ (older ones do not listen on this port). Buggregator is
+# the broker itself; to pass everything on to your own one, set MQTT_UPSTREAM
+# (mosquitto:1883) in extraEnv. The broker asks for no login unless
+# MQTT_USERNAME and MQTT_PASSWORD are set there.
+mqtt:
+  # -- Listen for MQTT on port 1883. service.mqttPort moves the Service port
+  enabled: true
+
+# =============================================================================
 # New-version check and update from the UI
 # =============================================================================
 update:
@@ -246,6 +257,8 @@ service:
   otlpGrpcPort: 4317
   # -- OpenTelemetry OTLP/HTTP port (only with otlp.http)
   otlpHttpPort: 4318
+  # -- MQTT port (only with mqtt.enabled)
+  mqttPort: 1883
   # -- Annotations for the Service
   annotations: {}
 
@@ -264,6 +277,9 @@ tcpService:
   # -- Also expose the HTTP proxy (8080). It forwards any request, HTTPS
   # included, without authentication: on a public IP anyone can use it.
   proxy: false
+  # -- Also expose MQTT (1883). Without a login of its own anyone who reaches it
+  # reads and publishes messages; the port may also be taken by another broker.
+  mqtt: false
   annotations: {}
   # -- loadBalancerIP / externalTrafficPolicy and the like, passed as is
   extraSpec: {}

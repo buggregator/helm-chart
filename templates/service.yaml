@@ -43,6 +43,12 @@ spec:
       protocol: TCP
       name: otlp-http
     {{- end }}
+    {{- if include "buggregator.mqttEnabled" . }}
+    - port: {{ .Values.service.mqttPort | default 1883 }}
+      targetPort: mqtt
+      protocol: TCP
+      name: mqtt
+    {{- end }}
     {{- if (.Values.xdebug | default dict).enabled }}
     - port: {{ .Values.service.xdebugPort | default 9003 }}
       targetPort: xdebug
