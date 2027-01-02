@@ -22,6 +22,9 @@ Buggregator has been deployed!
 {{- if include "buggregator.otlpEnabled" (list . "http") }}
    - OTLP/HTTP:   http://{{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.otlpHttpPort | default 4318 }}
 {{- end }}
+{{- if include "buggregator.mqttEnabled" . }}
+   - MQTT:        {{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.mqttPort | default 1883 }} (server 2.25.0+)
+{{- end }}
 {{- if (.Values.xdebug | default dict).enabled }}
    - Xdebug:      {{ include "buggregator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.xdebugPort | default 9003 }}
 {{- end }}

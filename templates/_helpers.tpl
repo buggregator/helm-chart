@@ -107,6 +107,14 @@ Usage: include "buggregator.otlpEnabled" (list . "grpc")
 {{- end }}
 
 {{/*
+Whether the MQTT port is on: "true" unless mqtt.enabled is false. A missing
+value ("helm upgrade --reuse-values" from an older chart) counts as on.
+*/}}
+{{- define "buggregator.mqttEnabled" -}}
+{{- if ne (toString (get (.Values.mqtt | default dict) "enabled")) "false" }}true{{ end }}
+{{- end }}
+
+{{/*
 mcp.enabled as the server's three states: "" when not set (the server or
 buggregator.yaml decides), "false", or "true".
 */}}

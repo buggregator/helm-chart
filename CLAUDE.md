@@ -30,7 +30,7 @@ helm-chart/
 
 ## Key Architecture Details
 
-- **Container ports**: 8000 (HTTP/WebSocket), 1025 (SMTP), 9912 (VarDumper), 9913 (Monolog), 8080 (HTTP proxy), 9003 (Xdebug, when enabled), 4317 (OTLP/gRPC) and 4318 (OTLP/HTTP), on unless `otlp.grpc` / `otlp.http` is false
+- **Container ports**: 8000 (HTTP/WebSocket), 1025 (SMTP), 9912 (VarDumper), 9913 (Monolog), 8080 (HTTP proxy), 9003 (Xdebug, when enabled), 4317 (OTLP/gRPC) and 4318 (OTLP/HTTP), on unless `otlp.grpc` / `otlp.http` is false, 1883 (MQTT), on unless `mqtt.enabled` is false
 - **Optional env**: rendered by one loop in deployment.yaml only when set (null/"" skipped), so `config` (buggregator.yaml ConfigMap) can drive the same settings; `ci/full-values.yaml` turns every option on
 - **Security**: non-root 65532, fsGroup, readOnlyRootFilesystem; `/tmp` emptyDir is required (VarDumper parser runs from there)
 - **Single binary**: The Go binary serves HTTP, WebSocket, and the embedded SPA frontend directly on port 8000
@@ -80,6 +80,7 @@ helm upgrade buggregator ./helm-chart --set database.dsn=/data/buggregator.db
 | `mcp.authToken`, `mcp.existingSecret` | `MCP_AUTH_TOKEN` | Token for `/mcp` and the `http` transport; sent unless `mcp.enabled=false` |
 | `otlp.grpc` | `OTLP_GRPC_ADDR` | `:4317`, or `off` when false |
 | `otlp.http` | `OTLP_HTTP_ADDR` | `:4318`, or `off` when false |
+| `mqtt.enabled` | `MQTT_ADDR` | `:1883`, or `off` when false |
 | `auth.enabled` | `AUTH_ENABLED` | Toggle SSO |
 | `auth.provider` | `AUTH_PROVIDER` | auth0/google/github/keycloak/gitlab/oidc |
 | `auth.jwtSecret` | `AUTH_JWT_SECRET` | JWT signing secret |

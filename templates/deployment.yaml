@@ -113,6 +113,11 @@ spec:
               containerPort: 4318
               protocol: TCP
             {{- end }}
+            {{- if include "buggregator.mqttEnabled" . }}
+            - name: mqtt
+              containerPort: 1883
+              protocol: TCP
+            {{- end }}
             {{- if $xdebug.enabled }}
             - name: xdebug
               containerPort: 9003
@@ -148,6 +153,8 @@ spec:
               value: {{ ternary ":4317" "off" (eq (include "buggregator.otlpEnabled" (list . "grpc")) "true") | quote }}
             - name: OTLP_HTTP_ADDR
               value: {{ ternary ":4318" "off" (eq (include "buggregator.otlpEnabled" (list . "http")) "true") | quote }}
+            - name: MQTT_ADDR
+              value: {{ ternary ":1883" "off" (eq (include "buggregator.mqttEnabled" .) "true") | quote }}
             # Optional settings: rendered only when set; unset ones are left to
             # the config file or the server default.
             {{- $optional := list

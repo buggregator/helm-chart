@@ -138,6 +138,7 @@ Inside the cluster (release `buggregator`, namespace `default`):
 | OpenTelemetry, OTLP/gRPC | `http://buggregator.default.svc:4317` |
 | OpenTelemetry, OTLP/HTTP | `http://buggregator.default.svc:4318` |
 | HTTP proxy | `http://buggregator.default.svc:8080` |
+| MQTT | `buggregator.default.svc:1883` |
 | Xdebug (with `xdebug.enabled`) | `buggregator.default.svc:9003` |
 
 The OpenTelemetry ports need server 2.23.0 or later. Turn one off with `otlp.grpc=false` or `otlp.http=false`. For an SDK that speaks gRPC:
@@ -148,6 +149,20 @@ env:
     value: http://buggregator.default.svc:4317
   - name: OTEL_EXPORTER_OTLP_PROTOCOL
     value: grpc
+```
+
+The MQTT port needs server 2.25.0 or later. Buggregator is the broker there, next to any broker you already run: each has its own Service address. Turn it off with `mqtt.enabled=false`, move the Service port with `service.mqttPort`. To see the traffic of your own broker, point the apps at Buggregator and pass it on; to ask apps for a login when Buggregator is the broker, set one:
+
+```yaml
+extraEnv:
+  # your own broker behind Buggregator
+  - name: MQTT_UPSTREAM
+    value: mosquitto.default.svc:1883
+  # or, without MQTT_UPSTREAM, a login for the built-in broker
+  # - name: MQTT_USERNAME
+  #   value: app
+  # - name: MQTT_PASSWORD
+  #   valueFrom: {secretKeyRef: {name: buggregator-mqtt, key: password}}
 ```
 
 An Ingress carries only HTTP (port 8000, which takes OTLP/HTTP too). SMTP, VarDumper, Monolog, Xdebug and OTLP/gRPC need their own ports: `tcpService.enabled=true` adds a second Service (`LoadBalancer` by default) with just those ports, so the web UI can stay behind the Ingress.
@@ -162,6 +177,8 @@ tcpService:
 ```
 
 The HTTP proxy (8080) is left out of this Service: it forwards any request, HTTPS included, so on a public IP anyone could send traffic through your cluster. Add it with `tcpService.proxy=true` only behind such a limit.
+
+MQTT (1883) is left out too: without a login anyone who reaches the port can read and publish messages, and another broker may already hold 1883 on the same load balancer address. Add it with `tcpService.mqtt=true`. With `service.type=LoadBalancer` the main Service exposes MQTT too: set `mqtt.enabled=false` or a login, or move it with `service.mqttPort`.
 
 Behind ingress-nginx, raise the timeouts for the UI's WebSocket (`/connection/websocket`), closed after 60 s by default:
 
@@ -196,6 +213,7 @@ ingress:
 | `ui.defaultLimit`, `ui.maxLimit`, `ui.defaultWindow` | Event list limits | server defaults |
 | `sentry.sourceFetch` | Fetch JS sources for stack frames: `private`, `any`, `off` | `private` |
 | `otlp.grpc`, `otlp.http` | OpenTelemetry ports: OTLP/gRPC (4317), OTLP/HTTP (4318). Server 2.23.0+ | `true`, `true` |
+| `mqtt.enabled` | MQTT port (1883). Server 2.25.0+ | `true` |
 | `update.checkEnabled`, `update.checkInterval` | New-version notice | on, `12h` |
 | `update.selfUpdate` | Update from the UI: `auto`, `on`, `off`. In Kubernetes `auto` shows the `helm upgrade` command | `auto` |
 | `xdebug.enabled` | Xdebug proxy on port 9003 | `false` |
@@ -216,9 +234,9 @@ ingress:
 | `metrics.addr` | Separate metrics address (e.g. `:9090`); empty = main port | `""` |
 | `metrics.serviceMonitor.enabled` | Prometheus Operator ServiceMonitor | `false` |
 | `service.type` | Service type | `ClusterIP` |
-| `service.httpPort`, `smtpPort`, `varDumperPort`, `monologPort`, `proxyPort`, `xdebugPort`, `otlpGrpcPort`, `otlpHttpPort` | Service ports | `8000`, `1025`, `9912`, `9913`, `8080`, `9003`, `4317`, `4318` |
+| `service.httpPort`, `smtpPort`, `varDumperPort`, `monologPort`, `proxyPort`, `xdebugPort`, `otlpGrpcPort`, `otlpHttpPort`, `mqttPort` | Service ports | `8000`, `1025`, `9912`, `9913`, `8080`, `9003`, `4317`, `4318`, `1883` |
 | `service.annotations` | Service annotations | `{}` |
-| `tcpService.enabled`, `type`, `proxy`, `annotations`, `extraSpec` | Second Service for the TCP ports (no auth: limit access); `proxy` adds the HTTP proxy | off, `LoadBalancer`, `false` |
+| `tcpService.enabled`, `type`, `proxy`, `mqtt`, `annotations`, `extraSpec` | Second Service for the TCP ports (no auth: limit access); `proxy` adds the HTTP proxy, `mqtt` adds MQTT | off, `LoadBalancer`, `false`, `false` |
 | `ingress.*` | Ingress for the web UI | off |
 | `podSecurityContext`, `securityContext` | Non-root, read-only root filesystem (see Security) | set |
 | `volumePermissions.enabled` | Root init container that gives `/data` to the pod's user (upgrades from 2.x where fsGroup is ignored) | `false` |
