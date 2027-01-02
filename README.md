@@ -178,7 +178,7 @@ tcpService:
 
 The HTTP proxy (8080) is left out of this Service: it forwards any request, HTTPS included, so on a public IP anyone could send traffic through your cluster. Add it with `tcpService.proxy=true` only behind such a limit.
 
-MQTT (1883) is left out too: without a login anyone who reaches the port can read and publish messages, and another broker may already hold 1883 on the same load balancer address. Add it with `tcpService.mqtt=true`.
+MQTT (1883) is left out too: without a login anyone who reaches the port can read and publish messages, and another broker may already hold 1883 on the same load balancer address. Add it with `tcpService.mqtt=true`. With `service.type=LoadBalancer` the main Service exposes MQTT too: set `mqtt.enabled=false` or a login, or move it with `service.mqttPort`.
 
 Behind ingress-nginx, raise the timeouts for the UI's WebSocket (`/connection/websocket`), closed after 60 s by default:
 
